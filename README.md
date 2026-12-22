@@ -406,6 +406,9 @@ compiled with `clang-cl` and `xwin`) and the installers for Linux and Windows, p
 trusted publishing, creates the GitHub release with `SHA256SUMS` and provenance attestations and pushes the Docker
 image from `docker/Dockerfile` to `ghcr.io/dasdarki/nanossharp`.
 
+Every release also carries `DLLS.sha256`, the hashes of all client DLLs except the bundled .NET runtime, for anti-cheat
+allowlists.
+
 ## Layout
 
 | Path | Content |

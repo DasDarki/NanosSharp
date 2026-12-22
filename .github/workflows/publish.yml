@@ -129,10 +129,18 @@ jobs:
       - name: Bundle client
         run: xmake client -r "${{ steps.version.outputs.version }}"
 
+      - name: Write DLL checksums
+        run: |
+          cd build/client
+          find . -name '*.dll' -not -path './NanosSharp/dotnet/*' -print0 | sort -z | xargs -0 sha256sum > ../release/DLLS.sha256
+          grep -q ' ./version.dll$' ../release/DLLS.sha256
+
       - uses: actions/upload-artifact@v4
         with:
           name: client
-          path: build/release/*.zip
+          path: |
+            build/release/*.zip
+            build/release/DLLS.sha256
           if-no-files-found: error
 
   server-windows:
@@ -275,7 +283,7 @@ jobs:
           merge-multiple: true
 
       - name: Write checksums
-        run: cd release && sha256sum *.tar.gz *.zip nanossharp-install-* > SHA256SUMS
+        run: cd release && sha256sum *.tar.gz *.zip nanossharp-install-* DLLS.sha256 > SHA256SUMS
 
       - name: Sign checksums
         if: env.HAS_SIGNING_KEY == 'true'
@@ -293,6 +301,7 @@ jobs:
             release/*.tar.gz
             release/*.zip
             release/nanossharp-install-*
+            release/DLLS.sha256
 
       - uses: softprops/action-gh-release@v2
         with:
@@ -301,6 +310,7 @@ jobs:
             release/*.zip
             release/nanossharp-install-*
             release/SHA256SUMS
+            release/DLLS.sha256
             release/*.sig
           prerelease: ${{ needs.build.outputs.prerelease == 'true' }}
           generate_release_notes: true
